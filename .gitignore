@@ -1,0 +1,8 @@
+save-profile/
+export-codigo/
+*.exe
+*.lnk
+*.bat
+Thumbs.db
+.DS_Store
+*.log
