@@ -2,6 +2,35 @@
 
 Simulador de Deus e Civilizações 2D/2.5D **100% offline**, leve e direto em **HTML5 Canvas + JavaScript puro** (zero dependências externas — pronto para rodar localmente ou via **GitHub Pages**).
 
+🎮 **Jogue agora:** https://liltheus.github.io/gaia-monolith/
+
+---
+
+## 🛤️ Trajeto e Evolução do Projeto
+
+O GAIA MONOLITH nasceu como um simulador de deus em português, estilo WorldBox, rodando 100% offline num único HTML de 564 KB e 11.661 linhas: 18 raças, 80 DNAs, 10 bênçãos divinas, 8 estilos de planeta, 12 eras tecnológicas, 7 eras cósmicas e modo 3D Walk em primeira pessoa. Um mundo inteiro cabendo num arquivo só, sem servidor, conta ou internet.
+
+### v5.0 → v5.1: correção profunda e balanceamento
+
+A primeira grande revisão atacou bugs e balanceamento juntos:
+
+- O save que sempre falhava, com cerca de 12 MB contra a cota de 5 MB do navegador, foi comprimido com RLE/Base64 e caiu para cerca de 2,8 MB.
+- IDs que duplicavam depois do load, população cortada em 800 no save apesar do teto de 4.500 e salto de 100 anos que simulava só parte do tempo foram corrigidos e testados (24/24 no harness de save).
+- O balanceamento ganhou teto de 6 traits, rendimento decrescente, humanos com traços próprios, bênçãos com limite real de 3, tribulação com risco de verdade e a moeda divina **Fé**, para o poder de deus deixar de ser infinito e gratuito.
+- Um teste de **100 anos simulados** (3.600 ticks) acompanhou uma governante draconiana que viveu 173 anos, teve 33 filhos e 404 descendentes, e revelou ajustes finos de envelhecimento, parentesco e cultivo. É assim que o projeto evolui: rodando séculos e aprendendo com o que quebra.
+
+### v0.8: Reinos, Vilarejos & Expansão
+
+A versão oficial atual virou aplicativo desktop offline, com saves portáteis, e ganhou uma camada nova de civilização: só no dia do salto para a v0.8 foram **+774 linhas de gameplay**, com **vilarejos** fundados perto da cidade-mãe, **migração** entre nações, **expansão territorial** e a **Crônica Viva focável** — clicou no evento, a câmera voa até ele.
+
+### E o irmão 3D
+
+Em paralelo nasceu o **GAIA v0.1 3D em Godot**, com cerca de 5.589 linhas de GDScript, terreno 240×240, simulação de até 2.000 entidades, cidades evoluindo por 9 ou mais eras, modelos procedurais por raça e câmera orbital. A ordem dos próximos passos foi decidida em debate entre duas IAs, com o autor moderando: fechar o polimento da v0.8, congelá-la como lista de paridade e só então a v0.2 3D, começando por Vilarejos, Migração e Expansão.
+
+### Publicado
+
+Agora a v0.8 está pública neste repositório e jogável no GitHub Pages. A evolução, em uma frase: saiu de um HTML gigante e ambicioso, passou por correção profunda de save e balanceamento, ganhou simulação de séculos testada, virou aplicativo com vilarejos e migração, gerou um irmão 3D e chegou à vitrine. Cada etapa atacou o gargalo certo: primeiro funcionar, depois equilibrar, depois expandir, depois publicar.
+
 ---
 
 ## ✨ Principais Recursos (v0.8)
@@ -47,12 +76,10 @@ Simulador de Deus e Civilizações 2D/2.5D **100% offline**, leve e direto em **
 
 ---
 
-## 🚀 Como Publicar no GitHub Pages
+## 🚀 Como Jogar
 
-1. Suba todos os arquivos deste pacote para a branch `main` do repositório.
-2. No GitHub, acesse **Settings → Pages**.
-3. Em **Build and deployment**, selecione **Deploy from a branch**, escolha **`main`** e pasta **`/ (root)`**.
-4. Salve e aguarde ~1 minuto para o link público ficar no ar!
+- **Online:** https://liltheus.github.io/gaia-monolith/
+- **Offline:** baixe o repositório e abra o `index.html` no navegador. Sem instalação, sem conta, sem internet.
 
 ---
 
