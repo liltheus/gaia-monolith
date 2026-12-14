@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GAIA MONOLITH v0.8 — Reinos, Vilarejos &amp; Expansão</title>
+  <link rel="icon" href="gaia.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- MENU PRINCIPAL ORBITAL (estilo Earth Simulator: menu à esquerda + planeta girando do espaço!) -->
+  <div id="mainMenu" class="main-menu-overlay">
+    <div class="menu-card glass-panel">
+      <div class="menu-emblem">🗿🌍</div>
+      <h1 class="menu-title">GAIA MONOLITH</h1>
+      <p class="menu-subtitle">REINOS, VILAREJOS &amp; EXPANSÃO • v0.8 • 18 RAÇAS • 80 DNAs • 10 BÊNÇÃOS</p>
+
+      <div class="menu-section-label">Geografia do Planeta (8 Estilos)</div>
+      <div class="menu-presets" id="menuPresets">
+        <button class="mp-btn active" data-mpreset="earth">🌎 Terra Real</button>
+        <button class="mp-btn" data-mpreset="random">🎲 Aleatório</button>
+        <button class="mp-btn" data-mpreset="cultivation">☯️ Cultivo Imortal</button>
+        <button class="mp-btn" data-mpreset="mosaic">🌈 Mosaico</button>
+        <button class="mp-btn" data-mpreset="pangea">🌋 Pangeia</button>
+        <button class="mp-btn" data-mpreset="archipelago">🏝️ Arquipélago</button>
+        <button class="mp-btn" data-mpreset="twin_worlds">⚔️ Gêmeos</button>
+        <button class="mp-btn" data-mpreset="ring">💍 Atol Anel</button>
+        <button class="mp-btn" data-mpreset="flatland">🟩 Flatland</button>
+      </div>
+
+      <label class="check-row menu-seed-check">
+        <input type="checkbox" id="chkMenuSeed" checked> Iniciar com 10 Reinos diversos, 8 faunas e 1 Monólito calibrado
+      </label>
+
+      <div class="menu-actions">
+        <button id="btnMenuPlay" class="menu-play-btn">▶ JOGAR — NOVO PLANETA</button>
+        <button id="btnMenuResume" class="secondary-btn hidden">⏯️ Continuar Planeta Atual</button>
+        <div class="menu-sub-actions">
+          <button id="btnMenuLoadSave" class="secondary-btn">📂 Carregar Save</button>
+          <label class="secondary-btn file-btn">⬆️ Importar .json<input type="file" id="inpMenuImport" accept=".json" hidden></label>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <span>Mapa 3D Inclinado + 2D</span>
+        <span>•</span>
+        <span>8 Eras + Modo 3D Walk</span>
+        <span>•</span>
+        <span>100% Offline</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR DE TELEMETRIA PLANETÁRIA -->
+  <header id="topBar" class="glass-panel">
+    <div class="top-left">
+      <div class="brand">
+        <span class="brand-icon">🗿</span>
+        <div>
+          <div class="brand-title">GAIA MONOLITH <span class="ver-badge">v0.8</span></div>
+          <div class="brand-sub">Reinos, Vilarejos &amp; Expansão</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="time-controls">
+        <span id="yearDisplay" class="metric-strong">Jan 2500 a.C.</span>
+        <div class="btn-group">
+          <button class="speed-btn" data-speed="0" title="Pausar (Espaço)">⏸</button>
+          <button class="speed-btn" data-speed="0.5" title="Velocidade Lenta (½x)">½x</button>
+          <button class="speed-btn active" data-speed="1" title="Velocidade Normal (1x)">1x</button>
+          <button class="speed-btn" data-speed="2" title="Velocidade 2x">2x</button>
+          <button class="speed-btn" data-speed="5" title="Velocidade 5x">5x</button>
+          <button class="speed-btn" data-speed="10" title="Velocidade Ultra 10x">10x</button>
+        </div>
+      </div>
+
+      <div class="divider hide-sm"></div>
+
+      <div class="telemetry">
+        <button id="btnClimate" class="tele-chip" title="Painel de Clima & Eras Cósmicas">
+          <span id="ageIcon">🌤️</span> <span id="tempDisplay">14.5°C</span>
+        </button>
+        <div class="tele-chip" title="CO₂ Atmosférico (ppm)">
+          ☁️ <span id="co2Display">285</span><small>ppm</small>
+        </div>
+        <div class="tele-chip hide-md" title="Variação do Nível do Mar">
+          🌊 <span id="seaDisplay">+0m</span>
+        </div>
+        <div class="tele-chip" title="População Total">
+          👥 <span id="popDisplay">0</span>
+        </div>
+        <div class="tele-chip hide-sm" title="Civilizações Ativas">
+          🚩 <span id="nationsDisplay">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="overlay-bar" id="overlayBar" title="Camadas de Visualização (Natureza & Sociedade)">
+        <button class="ov-btn active" data-overlay="terrain">🗺️ Biomas</button>
+        <button class="ov-btn" data-overlay="political">🚩 Nações</button>
+        <button class="ov-btn" data-overlay="climate">🌡️ Clima</button>
+        <button class="ov-btn" data-overlay="ecology">🌿 Ecologia</button>
+        <button class="ov-btn" data-overlay="pollution">☢️ Poluição</button>
+        <button class="ov-btn" data-overlay="resources">⛏️ Recursos</button>
+        <button class="ov-btn" data-overlay="genetics">🧬 DNA</button>
+      </div>
+
+      <div class="divider hide-sm"></div>
+
+      <button id="btnTiltToggle" class="icon-btn active-tilt" title="Alternar Mapa 3D Inclinado / 2D Plano">🌐 3D</button>
+      <button id="btnCellPanel" class="icon-btn" title="Abrir/Fechar Painel Célula & Nação">📡 Célula</button>
+      <button id="btnMural" class="icon-btn" title="Abrir/Fechar Mural de Eventos ao Vivo">📰 Mural</button>
+      <button id="btnTimeTravel" class="icon-btn" title="Máquina do Tempo, Âncoras & Regressão">⏳ Tempo</button>
+      <button id="btnChronicle" class="icon-btn" title="Nações, Genealogia, Cultivo, Bolsa, Conselho & Gráficos">📜 Mundo</button>
+      <button id="btnLaws" class="icon-btn" title="Leis do Mundo (World Laws)">⚖️ Leis</button>
+      <button id="btnSaveLoad" class="icon-btn" title="Salvar ou Carregar Planeta">💾 Salvar</button>
+      <button id="btnNewWorld" class="icon-btn" title="Gerar Novo Planeta">🌍 Mapa</button>
+      <button id="btnMainMenu" class="icon-btn" title="Voltar ao Menu Principal">🏠 Menu</button>
+      <button id="btnMute" class="icon-btn" title="Ligar/Desligar Áudio">🔊</button>
+    </div>
+  </header>
+
+  <!-- PAINEL FLUTUANTE: CLIMA & ERAS CÓSMICAS -->
+  <aside id="climatePanel" class="glass-panel hidden">
+    <div class="panel-header">
+      <span>🌡️ Clima Planetário & Eras Cósmicas</span>
+      <button class="close-btn" data-close="climatePanel">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="slider-row">
+        <label>☀️ Intensidade Solar: <strong id="lblSun">100%</strong></label>
+        <input type="range" id="rngSun" min="65" max="145" value="100">
+      </div>
+      <div class="slider-row">
+        <label>☁️ CO₂ Atmosférico: <strong id="lblCo2">285 ppm</strong></label>
+        <input type="range" id="rngCo2" min="160" max="900" value="285">
+      </div>
+      <div class="slider-row">
+        <label>🌊 Nível do Mar: <strong id="lblSea">0%</strong></label>
+        <input type="range" id="rngSea" min="-15" max="18" value="0">
+      </div>
+      <div class="slider-row">
+        <label>🌋 Cinzas / Inverno Nuclear: <strong id="lblAsh">0%</strong></label>
+        <div class="mini-bar"><div id="barAsh" class="mini-bar-fill"></div></div>
+      </div>
+
+      <div class="section-title">Era Cósmica Atual</div>
+      <div id="worldAgeGrid" class="age-grid"></div>
+      <label class="check-row"><input type="checkbox" id="chkAutoAge" checked> Alternar Eras Cósmicas automaticamente</label>
+      <label class="check-row"><input type="checkbox" id="chkBorders" checked> Mostrar fronteiras no modo Satélite</label>
+      <label class="check-row"><input type="checkbox" id="chkLabels" checked> Mostrar nomes das nações</label>
+    </div>
+  </aside>
+
+  <!-- BANNER DE EVENTOS IMPORTANTES NO TOPO COM BOTÃO [VER] (Earth Simulator!) -->
+  <div id="eventToasts" class="event-toasts"></div>
+
+  <!-- PAINEL LATERAL DIREITO: CÉLULA + NAÇÃO AO VIVO (Earth Simulator v3.0!) -->
+  <aside id="cellNationPanel" class="glass-panel">
+    <div class="panel-header">
+      <span>📡 Célula &amp; Nação</span>
+      <button class="close-btn" data-close="cellNationPanel">✕</button>
+    </div>
+    <div id="cellNationBody" class="panel-body cell-body">
+      <div class="cell-empty">Passe o mouse ou clique em qualquer ponto do planeta para inspecionar clima, ecologia, fauna e geopolítica.</div>
+    </div>
+  </aside>
+
+  <!-- PAINEL LATERAL: INSPETOR NEURAL, DNA, CLÃ & MONÓLITO -->
+  <aside id="inspectorPanel" class="glass-panel hidden">
+    <div class="panel-header">
+      <span id="inspTitle">🔍 Inspetor</span>
+      <button class="close-btn" id="btnCloseInsp">✕</button>
+    </div>
+    <div id="inspBody" class="panel-body"></div>
+  </aside>
+
+  <!-- MURAL DE EVENTOS AO VIVO (Crônica Orgânica em Linha do Tempo) -->
+  <aside id="eventMural" class="glass-panel">
+    <div class="mural-header">
+      <div class="mural-title">
+        <span>📜 Crônica Viva</span>
+        <span id="muralCount" class="mural-badge">0</span>
+      </div>
+      <div class="mural-hdr-tools">
+        <button id="btnMuralMajor" class="mural-tool-btn" title="Alternar entre Todos os eventos ou Apenas Marcos Históricos">⭐ Marcos</button>
+        <button id="btnMuralAlerts" class="mural-tool-btn" title="Silenciar ou ativar banners flutuantes no topo">🔔</button>
+        <button id="btnToggleMural" class="close-btn" title="Minimizar Mural">✕</button>
+      </div>
+    </div>
+    <div class="mural-filters" id="muralFilters">
+      <button class="mf-btn active" data-cat="all">Tudo</button>
+      <button class="mf-btn" data-cat="war">⚔️ Guerras</button>
+      <button class="mf-btn" data-cat="cultivation">☯️ Cultivo</button>
+      <button class="mf-btn" data-cat="monolith">🧬 Monólito</button>
+      <button class="mf-btn" data-cat="era">🏛️ Eras</button>
+      <button class="mf-btn" data-cat="disaster">☄️ Caos</button>
+    </div>
+    <button id="muralNewPill" class="mural-new-pill hidden">↑ 0 novos eventos</button>
+    <div id="muralList" class="mural-list"></div>
+  </aside>
+
+  <!-- BARRA DE SEGUIMENTO DE UNIDADE (estilo vídeo: "Agora seguindo <Nome> [F]"!) -->
+  <div id="followBar" class="glass-panel hidden">
+    <div class="follow-top">👁️ Seguindo no mapa (<kbd>F</kbd> para soltar)</div>
+    <div class="follow-row">
+      <span id="followIcon" class="follow-ico">🧑</span>
+      <div class="follow-info">
+        <div id="followName" class="follow-name">Unidade</div>
+        <div id="followMeta" class="follow-meta">HP 100/100 • 20a</div>
+      </div>
+      <button id="btnFollowInsp" class="cn-mini-btn">🧠 Mente</button>
+      <button id="btnFollowStop" class="close-btn" title="Parar de seguir">✕</button>
+    </div>
+  </div>
+
+  <!-- DOCK INFERIOR DE PODERES DIVINOS -->
+  <section id="powerDock" class="glass-panel">
+    <div class="dock-top">
+      <div id="categoryTabs" class="cat-tabs"></div>
+      <div class="brush-box">
+        <span id="toolDesc" class="tool-desc">Selecione uma ferramenta para moldar o planeta.</span>
+        <div class="brush-ctrl">
+          <label>Pincel: <strong id="lblBrush">3</strong></label>
+          <input type="range" id="rngBrush" min="1" max="9" value="3">
+        </div>
+      </div>
+    </div>
+    <div id="toolStrip" class="tool-strip"></div>
+  </section>
+
+  <!-- CAIXA DE DIÁLOGO INTERATIVA 3D (estilo Earth Simulator walktalk) -->
+  <div id="dialogueBox" class="glass-panel hidden">
+    <div class="dlg-header">
+      <div class="dlg-who">
+        <span id="dlgIcon" class="dlg-icon">🧑</span>
+        <div>
+          <div id="dlgName" class="dlg-name">Cidadão</div>
+          <div id="dlgSub" class="dlg-sub">Nação • Era • Clã</div>
+        </div>
+      </div>
+      <button id="btnCloseDlg" class="close-btn">✕</button>
+    </div>
+    <div id="dlgText" class="dlg-text">"Saudações!"</div>
+    <div class="dlg-actions">
+      <button id="btnDlgChat" class="av-btn">🗣️ Conversar</button>
+      <button id="btnDlgRealm" class="av-btn">🏛️ Sobre o Reino</button>
+      <button id="btnDlgFamily" class="av-btn">🌳 Família</button>
+      <button id="btnDlgGift" class="av-btn">🎁 Doar $20</button>
+      <button id="btnDlgBless" class="av-btn">✨ Abençoar</button>
+      <button id="btnDlgTrain" class="av-btn">⚔️ Treinar</button>
+      <button id="btnDlgTeach" class="av-btn">📖 Ensinar</button>
+      <button id="btnDlgCrown" class="av-btn">👑 Coroar</button>
+      <button id="btnDlgFollow" class="av-btn">🤝 Seguir-me</button>
+      <button id="btnDlgDna" class="av-btn">🧠 Mente &amp; DNA</button>
+    </div>
+  </div>
+
+  <!-- HUD DO MODO 3D PRIMEIRA PESSOA ("DESCER À TERRA") -->
+  <div id="avatarHud" class="glass-panel hidden">
+    <div class="avatar-info">
+      <span id="avIcon" class="av-icon">🕹️</span>
+      <div>
+        <div id="avName" class="av-name">Avatar Terrestre • $150</div>
+        <div id="avMeta" class="av-meta">HP 100/100 • Era Tribal • Arraste o mouse para olhar</div>
+      </div>
+    </div>
+    <div class="avatar-controls">
+      <span class="key-hint"><kbd>WASD</kbd> Andar • <kbd>Arrastar</kbd> Olhar</span>
+      <button id="btnAvAttack" class="av-btn">⚔️ Disparar <kbd>Espaço</kbd></button>
+      <button id="btnAvTalk" class="av-btn">💬 Falar <kbd>E</kbd></button>
+      <button id="btnAvWork" class="av-btn">💼 Trabalhar <kbd>T</kbd></button>
+      <button id="btnAvVeh" class="av-btn">🚗 Veículo <kbd>V</kbd></button>
+      <button id="btnAvFly" class="av-btn">🪽 Voar <kbd>F</kbd></button>
+      <button id="btnAvExit" class="av-btn danger">🛰️ Órbita <kbd>ESC</kbd></button>
+    </div>
+  </div>
+
+  <!-- MODAL: MUNDO (6 ABAS: NAÇÕES, BOLSA, CONSELHO, DNA, GRÁFICOS, CRÔNICA) -->
+  <div id="worldModal" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div class="panel-header">
+        <div class="modal-tabs">
+          <button class="mtab active" data-mtab="nations">🚩 Civilizações</button>
+          <button class="mtab" data-mtab="genealogy">🌳 Genealogia</button>
+          <button class="mtab" data-mtab="cultivation">☯️ Cultivo</button>
+          <button class="mtab" data-mtab="stocks">📈 Bolsa</button>
+          <button class="mtab" data-mtab="council">🏛️ Conselho</button>
+          <button class="mtab" data-mtab="subspecies">🧬 Subespécies</button>
+          <button class="mtab" data-mtab="charts">📊 Gráficos</button>
+          <button class="mtab" data-mtab="chronicle">📜 Crônica</button>
+        </div>
+        <button class="close-btn" data-close="worldModal">✕</button>
+      </div>
+      <div id="worldModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LEIS DO MUNDO (WORLDBOX WORLD LAWS) -->
+  <div id="lawsModal" class="modal-backdrop hidden">
+    <div class="modal-card small-modal glass-panel">
+      <div class="panel-header">
+        <span>⚖️ Leis do Mundo (World Laws)</span>
+        <button class="close-btn" data-close="lawsModal">✕</button>
+      </div>
+      <div id="lawsModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SALVAR / CARREGAR MUNDO -->
+  <div id="saveModal" class="modal-backdrop hidden">
+    <div class="modal-card small-modal glass-panel">
+      <div class="panel-header">
+        <span>💾 Salvar & Carregar Planeta</span>
+        <button class="close-btn" data-close="saveModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">Salve seu mundo rapidamente no navegador ou exporte o arquivo <code>.json</code> para guardar no Google Drive!</p>
+        <div class="save-actions">
+          <button id="btnQuickSave" class="primary-action-btn">💾 Salvar Rápido no Navegador</button>
+          <button id="btnQuickLoad" class="secondary-btn">📂 Carregar Save Rápido</button>
+          <button id="btnExportJson" class="secondary-btn">⬇️ Exportar Arquivo (.json)</button>
+          <label class="secondary-btn file-btn">⬆️ Importar Arquivo (.json)<input type="file" id="inpImportJson" accept=".json" hidden></label>
+        </div>
+        <div id="saveStatus" class="save-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MÁQUINA DO TEMPO & REGRESSÃO -->
+  <div id="timeModal" class="modal-backdrop hidden">
+    <div class="modal-card small-modal glass-panel">
+      <div class="panel-header">
+        <span>⏳ Viagem Temporal &amp; Regressão</span>
+        <button class="close-btn" data-close="timeModal">✕</button>
+      </div>
+      <div id="timeModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ESTÚDIO GERADOR DE MAPAS CUSTOMIZÁVEL -->
+  <div id="mapModal" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel" style="width:min(740px,96vw)">
+      <div class="panel-header">
+        <span>🌍 Estúdio de Geração de Mapas (620×372 • 230.640 tiles)</span>
+        <button class="close-btn" data-close="mapModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="gen-controls">
+          <div class="slider-row">
+            <label>🏝️ Quantidade de Terra: <strong id="lblGenLand">65%</strong></label>
+            <input type="range" id="rngGenLand" min="25" max="95" value="65">
+          </div>
+          <div class="slider-row">
+            <label>⛰️ Montanhas &amp; Picos: <strong id="lblGenMtn">50%</strong></label>
+            <input type="range" id="rngGenMtn" min="10" max="100" value="50">
+          </div>
+          <div class="slider-row">
+            <label>✨ Biomas Exóticos/Místicos: <strong id="lblGenExo">18</strong></label>
+            <input type="range" id="rngGenExo" min="0" max="42" value="18">
+          </div>
+          <div class="slider-row">
+            <label>🚩 Reinos Iniciais: <strong id="lblGenCivs">10</strong></label>
+            <input type="range" id="rngGenCivs" min="0" max="20" value="10">
+          </div>
+          <div class="slider-row">
+            <label>🗿 Monólitos Iniciais: <strong id="lblGenMonos">1</strong></label>
+            <input type="range" id="rngGenMonos" min="0" max="5" value="1">
+          </div>
+          <div class="slider-row">
+            <label>🎲 Semente (0 = aleatória):</label>
+            <input type="number" id="inpGenSeed" value="0" min="0" max="999999" class="seed-input">
+          </div>
+        </div>
+        <div class="section-title">Escolha o Formato e Gerar Agora</div>
+        <div class="preset-grid">
+          <button class="preset-card" data-preset="earth"><div class="p-ico">🌎</div><div class="p-name">Terra Real 620×372</div><div class="p-desc">Super-planeta dobrado com continentes gigantes, Andes, Himalaia e 30 rios.</div></button>
+          <button class="preset-card" data-preset="random"><div class="p-ico">🎲</div><div class="p-name">Planeta Aleatório</div><div class="p-desc">Gera continentes, biomas, relevo, rios e mares 100% aleatórios a cada clique!</div></button>
+          <button class="preset-card" data-preset="cultivation"><div class="p-ico">☯️</div><div class="p-name">Continente de Cultivo</div><div class="p-desc">Montanhas espirituais altíssimas, Sakura, Bambu, Cristal e Qi abundante!</div></button>
+          <button class="preset-card" data-preset="mosaic"><div class="p-ico">🌈</div><div class="p-name">Mosaico de 30 Biomas</div><div class="p-desc">Altíssima diversidade natural com todos os biomas exóticos.</div></button>
+          <button class="preset-card" data-preset="pangea"><div class="p-ico">🌋</div><div class="p-name">Pangeia Colossal</div><div class="p-desc">Megacontinente único para impérios gigantescos.</div></button>
+          <button class="preset-card" data-preset="archipelago"><div class="p-ico">🏝️</div><div class="p-name">Arquipélago Oceânico</div><div class="p-desc">Dezenas de ilhas ideais para navios, portos e evolução isolada.</div></button>
+          <button class="preset-card" data-preset="twin_worlds"><div class="p-ico">⚔️</div><div class="p-name">Continentes Gêmeos</div><div class="p-desc">Dois blocos rivais para guerras globais e ICBMs.</div></button>
+          <button class="preset-card" data-preset="ring"><div class="p-ico">💍</div><div class="p-name">Grande Atol / Anel</div><div class="p-desc">Continente em anel com mar interior e ilha central sagrada.</div></button>
+          <button class="preset-card" data-preset="flatland"><div class="p-ico">🟩</div><div class="p-name">Flatland (0% Oceano)</div><div class="p-desc">Planície continental infinita sem oceanos estilo Earth Simulator!</div></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts do Motor v2.0 (100% offline via file://) -->
+  <script src="js/constants.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/genetics.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/civ.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/walk3d.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
